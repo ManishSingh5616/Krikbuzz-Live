@@ -7,6 +7,7 @@ const TEAMS = [
   { name: 'Patna Panthers', players: ['Rahul','Aditya','Zaid','Harsh','Manav','Kunal','Pranav','Irfan','Sahil','Tarun','Om'] }
 ];
 export const sockets = new Set();
+export const log = [];
 export const send = msg => { const s = JSON.stringify(msg); sockets.forEach(ws => ws.readyState === 1 && ws.send(s)); };
 
 // One queue for publishing and joining, so catch-up never misses or reorders a ball.
@@ -53,7 +54,7 @@ export const nextBall = () => lock(async () => {
     batter: bat.players[pair[strike]], bowler: bowl.players[10 - (over % 5)], runs, extra, wicket };
   b.score = score([...list, b]);
   await q('INSERT INTO balls VALUES($1,$2,$3,$4)', [ID, b.seq, game, b]);
-  seq++; balls.push(b); send(b);
+  seq++; balls.push(b); send(b);  log.push(b); if (log.length > 2000) log.shift();
 
   // AI runs outside the queue so it never delays the feed.
   (sockets.size ? commentary(b) : Promise.resolve(null)).then(async text => {

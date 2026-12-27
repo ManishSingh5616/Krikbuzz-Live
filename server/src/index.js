@@ -85,15 +85,20 @@ new WebSocketServer({ server, path: '/ws' }).on('connection', (ws, req) => {
   const p = new URL(req.url, 'http://x').searchParams;
   if (p.get('matchId') !== m.ID) return ws.close(1008, 'Unknown match');
   ws.on('error', console.error).on('close', () => m.sockets.delete(ws));
-  m.lock(async () => {
-    const missed = await q('SELECT data FROM balls WHERE match_id=$1 AND seq>$2 ORDER BY seq', [m.ID, parseInt(p.get('since')) || 0]);
+    (async () => {
+    const since = parseInt(p.get('since')) || 0;
+    const inMemory = m.log.length && since >= m.log[0].seq - 1;
+    const missed = inMemory ? [] : (await q('SELECT data FROM balls WHERE match_id=$1 AND seq>$2 ORDER BY seq', [m.ID, since])).map(r => r.data);
     const chat = await q('SELECT id,name,text FROM chat WHERE match_id=$1 ORDER BY id DESC LIMIT 30', [m.ID]);
-    missed.forEach(r => ws.send(JSON.stringify(r.data)));
-    chat.reverse().forEach(c => ws.send(JSON.stringify({ type: 'chat', ...c })));
     const [last] = await q('SELECT innings,text FROM summaries WHERE match_id=$1 ORDER BY game DESC, innings DESC LIMIT 1', [m.ID]);
+    if (ws.readyState !== 1) return;
+    // No await from here on, so no ball can slip in between catch-up and live.
+    const from = missed.at(-1)?.seq ?? since;
+    [...missed, ...m.log.filter(b => b.seq > from)].forEach(b => ws.send(JSON.stringify(b)));
+    chat.reverse().forEach(c => ws.send(JSON.stringify({ type: 'chat', ...c })));
     if (last) ws.send(JSON.stringify({ type: 'summary', ...last }));
-    if (ws.readyState === 1) m.sockets.add(ws);
-  }).catch(() => ws.close(1011));
+    m.sockets.add(ws);
+  })().catch(e => { console.error(e); ws.close(1011); });
 });
 
 await init();

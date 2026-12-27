@@ -11,10 +11,14 @@ const TABS = {
 const label = b => b.wicket ? 'W' : b.extra ? (b.extra === 'wide' ? 'Wd' : 'Nb') : b.runs;
 const kind = b => b.wicket ? 'chip w' : b.runs >= 4 ? 'chip big' : 'chip';
 
-function Entry({ hint, button, onSend }) {
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function Entry({ hint, button, onSend, voice }) {
   const [v, setV] = useState(''), [busy, setBusy] = useState(false);
+  const listen = () => { const r = new Speech(); r.lang = 'en-IN'; r.onresult = e => setV(e.results[0][0].transcript); r.start(); };
   return <form className="composer" onSubmit={async e => { e.preventDefault(); setBusy(true); if (await onSend(v)) setV(''); setBusy(false); }}>
     <input aria-label={hint} placeholder={hint} value={v} onChange={e => setV(e.target.value)} required />
+    {voice && Speech && <button type="button" onClick={listen} aria-label="Speak your question">🎤</button>}
     <button disabled={busy}>{button}</button></form>;
 }
 
@@ -84,7 +88,7 @@ export default function App() {
 
     {tab === 'Ask' && user && <section className="card"><h2>Ask the match</h2>
       {answer && <p className="panel" aria-live="polite">{answer}</p>}
-      <Entry hint="Who is the top scorer?" button="Ask" onSend={question => run(async () => setAnswer((await api('/matches/demo/ask', { question })).answer))} /></section>}
+      <Entry voice hint="Who is the top scorer?" button="Ask" onSend={question => run(async () => setAnswer((await api('/matches/demo/ask', { question })).answer))} /></section>}
 
     {(tab === 'Chat' || tab === 'Ask') && !user && <Auth onUser={setUser} />}
 
