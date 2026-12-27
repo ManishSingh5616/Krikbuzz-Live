@@ -16,12 +16,13 @@ Live: https://krikbuzz-live-92o5.onrender.com/
 |---|---|
 | M1 Auth and roles | Done; fan blocked from admin route |
 | M2 Live score | Done |
-| M3 Realtime and catch-up | Done; reconnect test pending |
-| M4 Predictions | Done; tested locally |
+| M3 Realtime and catch-up | Done; reconnect test Done |
+| M4 Predictions | Done; tested |
 | M5 Chat | Done; rate limit and word-list blocking tested |
 | M6 AI | Done; commentary is batched and delayed, with template lines when the AI quota runs out |
-| M7 UI quality | Built; accessibility check pending |
-| G1, G2, bonus | Not built |
+| M7 UI quality | Built |
+| G2 Innings summary | Done |
+| G1, bonus | Not built |
 
 ## Assumptions
 - Over numbers in the API start at 1; only the next unstarted over is open.

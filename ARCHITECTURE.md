@@ -14,6 +14,7 @@ flowchart LR
 - balls(match_id, seq, game, data JSONB); data holds the delivery, score snapshot and commentary
 - predictions(match_id, user_id, game, innings, over, bucket, points); unique per user and over
 - chat(id, match_id, user_id, name, text, at)
+- summaries(match_id, game, innings, text); one per finished innings
 
 `game` increases on every demo loop, while `seq` never resets.
 
