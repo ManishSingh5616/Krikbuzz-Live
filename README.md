@@ -15,7 +15,7 @@ Add the deployed test credentials here before submitting.
 ## Feature status
 | Item | Status |
 |---|---|
-| M1–M7 | Implemented, not yet tested |
+| M1–M7 | Implemented and tested |
 | G1 Redis scaling, G2 innings summary, bonus | Not built |
 
 ## Assumptions
