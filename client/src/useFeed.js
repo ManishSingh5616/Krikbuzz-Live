@@ -5,6 +5,8 @@ export function useFeed() {
   const [balls, setBalls] = useState([]), [chat, setChat] = useState([]);
   const [status, setStatus] = useState('Connecting'), [overs, setOvers] = useState(0);
   const last = useRef(null);
+  const [summary, setSummary] = useState(null);
+
   useEffect(() => {
     let ws, timer, stopped = false;
     const retry = () => { if (!stopped) { setStatus('Reconnecting'); timer = setTimeout(connect, 1500); } };
@@ -25,10 +27,11 @@ export function useFeed() {
         if (d.type === 'commentary') setBalls(b => b.map(x => x.seq === d.seq ? { ...x, commentary: d.text } : x));
         if (d.type === 'chat') setChat(c => c.some(x => x.id === d.id) ? c : [...c, d].slice(-50));
         if (d.type === 'leaderboard') setOvers(n => n + 1);
+        if (d.type === 'summary') setSummary(d);
       };
     }
     connect();
     return () => { stopped = true; clearTimeout(timer); ws?.close(); };
   }, []);
-  return { balls, chat, status, overs };
+  return { balls, chat, status, overs, summary};
 }

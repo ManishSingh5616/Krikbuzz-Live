@@ -1,5 +1,5 @@
 import { q } from './db.js';
-import { commentary } from './ai.js';
+import { commentary, summary } from './ai.js';
 
 export const ID = 'demo';
 const TEAMS = [
@@ -72,6 +72,7 @@ export const nextBall = () => lock(async () => {
       [actual, ID, game, innings, over]);
     send({ type: 'leaderboard' });
   }
+  if (ended) summarise(current(), game, innings).catch(console.error);
   if (ended) innings === 1 ? innings++ : reset();
   return b;
 });
@@ -89,4 +90,25 @@ export function facts() {
     innings: [1, 2].filter(i => i <= innings).map(i => ({ innings: i, team: TEAMS[i - 1].name, ...score(balls.filter(b => b.innings === i)) })),
     batters: Object.values(bat).sort((a, b) => b.runs - a.runs),
     bowlers: Object.values(bowl).sort((a, b) => b.wickets - a.wickets) };
+}
+
+
+async function summarise(list, g, i) {
+  const bat = {}, wk = {}, ov = {};
+  for (const b of list) {
+    bat[b.batter] = (bat[b.batter] ?? 0) + (b.extra ? 0 : b.runs);
+    wk[b.bowler] = (wk[b.bowler] ?? 0) + Number(b.wicket);
+    ov[b.over] = (ov[b.over] ?? 0) + b.runs;
+  }
+  const best = o => Object.entries(o).sort((a, b) => b[1] - a[1])[0];
+  const [batter, runs] = best(bat), [bowler, wickets] = best(wk), [over, overRuns] = best(ov);
+  const s = list.at(-1).score;
+  const facts = { team: list[0].team, score: `${s.runs}/${s.wickets} in ${s.overs} overs`, highlights: [
+    `${batter} top-scored with ${runs} runs`,
+    wickets ? `${bowler} took the most wickets: ${wickets}` : 'No wickets fell to the bowlers',
+    `Over ${over} was the biggest, with ${overRuns} runs`] };
+  const text = (sockets.size ? await summary(facts) : null)
+    ?? [`${facts.team} scored ${facts.score}.`, ...facts.highlights.map(h => `- ${h}`)].join('\n');
+  await q('INSERT INTO summaries VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING', [ID, g, i, text]);
+  send({ type: 'summary', innings: i, text });
 }

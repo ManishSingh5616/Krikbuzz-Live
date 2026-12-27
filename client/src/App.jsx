@@ -37,7 +37,7 @@ function Auth({ onUser }) {
 }
 
 export default function App() {
-  const { balls, chat, status, overs } = useFeed();
+  const { balls, chat, status, overs, summary } = useFeed();
   const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('user') || 'null'));
   const [tab, setTab] = useState('Feed'), [note, setNote] = useState(''), [answer, setAnswer] = useState('');
   const [board, setBoard] = useState(null), [open, setOpen] = useState(null);
@@ -62,6 +62,8 @@ export default function App() {
 
     <p role="status">{note}</p>
 
+    {tab === 'Feed' && summary && <section className="card"><h2>Innings {summary.innings} summary</h2>
+      <p style={{ whiteSpace: 'pre-line' }}>{summary.text}</p></section>}
     {tab === 'Feed' && <section className="card"><h2>Ball by ball</h2><ol className="list">{balls.map(b => <li key={b.seq}>
       <span className={kind(b)}>{label(b)}</span>
       <div><strong>{b.bowler} to {b.batter}</strong> <small>{b.over - 1}.{b.ball}</small><p>{b.commentary}</p></div></li>)}</ol></section>}

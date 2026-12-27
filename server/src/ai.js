@@ -65,3 +65,8 @@ export async function ask(question, facts) {
   const known = new Set(JSON.stringify(facts).match(num));
   return (a.match(num) ?? []).every(n => known.has(n)) ? a : REFUSE;
 }
+
+
+export const summary = facts => llm(
+  'Write a cricket innings summary: one headline sentence, then exactly 3 highlights, each on a new line starting with "- ". Use only the JSON facts. Do not calculate.',
+  JSON.stringify(facts));

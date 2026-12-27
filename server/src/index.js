@@ -90,6 +90,8 @@ new WebSocketServer({ server, path: '/ws' }).on('connection', (ws, req) => {
     const chat = await q('SELECT id,name,text FROM chat WHERE match_id=$1 ORDER BY id DESC LIMIT 30', [m.ID]);
     missed.forEach(r => ws.send(JSON.stringify(r.data)));
     chat.reverse().forEach(c => ws.send(JSON.stringify({ type: 'chat', ...c })));
+    const [last] = await q('SELECT innings,text FROM summaries WHERE match_id=$1 ORDER BY game DESC, innings DESC LIMIT 1', [m.ID]);
+    if (last) ws.send(JSON.stringify({ type: 'summary', ...last }));
     if (ws.readyState === 1) m.sockets.add(ws);
   }).catch(() => ws.close(1011));
 });

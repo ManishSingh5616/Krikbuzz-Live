@@ -7,6 +7,7 @@ export const q = async (sql, args) => (await pool.query(sql, args)).rows;
 
 export async function init() {
   await q(`
+  CREATE TABLE IF NOT EXISTS summaries(match_id TEXT, game INT, innings INT, text TEXT, PRIMARY KEY(match_id,game,innings));
   CREATE TABLE IF NOT EXISTS users(id SERIAL PRIMARY KEY, email TEXT UNIQUE NOT NULL, hash TEXT NOT NULL,
     name TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'fan' CHECK(role IN ('fan','admin')));
   CREATE TABLE IF NOT EXISTS balls(match_id TEXT, seq INT, game INT, data JSONB, PRIMARY KEY(match_id,seq));
