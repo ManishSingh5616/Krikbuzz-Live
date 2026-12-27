@@ -1,0 +1,1 @@
+{"name":"krik-server","type":"module","dependencies":{"bcryptjs":"^2.4.3","dotenv":"^16.4.5","express":"^5.1.0","jsonwebtoken":"^9.0.2","krikbuzz-live":"file:..","pg":"^8.13.0","ws":"^8.18.0"}}
