@@ -1,28 +1,32 @@
 # Krikbuzz Live
+Live: https://krikbuzz-live-92o5.onrender.com/
 
 ## Setup
-    cp .env.example .env          # fill JWT_SECRET, ADMIN_PASSWORD, LLM_*
-    docker compose up -d
-    npm run build
-    npm start                     # http://localhost:4000
-Development: `npm start`, then `npm run dev --prefix client`.
-Deploy: one Node web service plus Postgres; build `npm run build`, start `npm start`.
+1. Copy `.env.example` to `.env` and fill in the values.
+2. `docker compose up -d`
+3. `npm run build`
+4. `npm start`, then open http://localhost:4000
 
 ## Test logins
-Admin: ADMIN_EMAIL / ADMIN_PASSWORD from your environment. Fan: sign up in the app.
-Add the deployed test credentials here before submitting.
+- Fan: fan@krikbuzz.test / hello12345
+- Admin: admin@krikbuzz.test / shared privately
 
 ## Feature status
 | Item | Status |
 |---|---|
-| M1–M7 | Implemented and tested |
-| G1 Redis scaling, G2 innings summary, bonus | Not built |
+| M1 Auth and roles | Done; fan blocked from admin route |
+| M2 Live score | Done |
+| M3 Realtime and catch-up | Done; reconnect test pending |
+| M4 Predictions | Done; tested locally |
+| M5 Chat | Done; rate limit and word-list blocking tested |
+| M6 AI | Done; commentary is batched and delayed, with template lines when the AI quota runs out |
+| M7 UI quality | Built; accessibility check pending |
+| G1, G2, bonus | Not built |
 
 ## Assumptions
-- Overs in the API are 1-based. Only the next unstarted over accepts predictions.
+- Over numbers in the API start at 1; only the next unstarted over is open.
 - "3 for the next one" means the neighbouring bucket.
-- AI commentary runs only while someone is watching (saves quota). A template line is used if the LLM fails.
-- Without an LLM key, moderation uses a word list and Ask answers only top scorer.
 
 ## AI usage log
-- Claude generated the initial server, client and docs. Record your own changes and checks here.
+- Claude generated the server, client, UI redesign, fixes and docs.
+- I ran it locally, tested the API with PowerShell and deployed it.
